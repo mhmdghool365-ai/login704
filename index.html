@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lyla AI | مستشارة الأسواق</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    
+    body { 
+        background: #0f172a; 
+        color: #fff; 
+        height: 100vh; 
+        display: flex; 
+        flex-direction: column; 
+        overflow: hidden;
+        background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
+    }
+
+    /* الشريط العلوي */
+    .header { 
+        background: rgba(15, 23, 42, 0.9); 
+        padding: 15px 20px; 
+        display: flex; 
+        align-items: center; 
+        gap: 15px; 
+        border-bottom: 1px solid #334155;
+        backdrop-filter: blur(10px);
+        z-index: 10;
+    }
+    .avatar { 
+        width: 45px; height: 45px; 
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6); 
+        border-radius: 50%; 
+        display: flex; justify-content: center; align-items: center; 
+        font-size: 24px;
+        box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+    }
+    .header-info h1 { font-size: 18px; font-weight: 900; margin-bottom: 2px; }
+    .header-info p { font-size: 12px; color: #10b981; display: flex; align-items: center; gap: 5px; }
+    .status-dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+    /* منطقة الدردشة */
+    .chat-container { 
+        flex: 1; 
+        padding: 20px; 
+        overflow-y: auto; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 15px; 
+        scroll-behavior: smooth;
+    }
+    
+    .message { max-width: 85%; display: flex; gap: 10px; animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message.ai { align-self: flex-start; }
+
+    .msg-avatar { width: 35px; height: 35px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; flex-shrink: 0; }
+    .user .msg-avatar { background: #475569; }
+    .ai .msg-avatar { background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+
+    .msg-bubble { 
+        padding: 15px; 
+        border-radius: 15px; 
+        font-size: 15px; 
+        line-height: 1.6; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .user .msg-bubble { background: #2563eb; color: #fff; border-top-right-radius: 0; }
+    .ai .msg-bubble { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-top-left-radius: 0; }
+    .ai .msg-bubble strong { color: #60a5fa; }
+
+    /* مؤشر الكتابة */
+    .typing { display: flex; gap: 5px; padding: 15px; align-items: center; }
+    .dot { width: 6px; height: 6px; background: #94a3b8; border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+    .dot:nth-child(1) { animation-delay: -0.32s; }
+    .dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+    /* منطقة الإدخال */
+    .input-area { 
+        background: rgba(15, 23, 42, 0.95); 
+        padding: 15px 20px; 
+        display: flex; 
+        gap: 10px; 
+        border-top: 1px solid #334155;
+        backdrop-filter: blur(10px);
+    }
+    .input-area input { 
+        flex: 1; 
+        background: #1e293b; 
+        border: 1px solid #334155; 
+        padding: 15px; 
+        color: #fff; 
+        border-radius: 30px; 
+        font-size: 15px; 
+        outline: none; 
+        transition: 0.3s;
+    }
+    .input-area input:focus { border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.2); }
+    .input-area button { 
+        background: #3b82f6; 
+        color: #fff; 
+        border: none; 
+        width: 50px; 
+        height: 50px; 
+        border-radius: 50%; 
+        font-size: 20px; 
+        cursor: pointer; 
+        display: flex; justify-content: center; align-items: center;
+        transition: 0.3s;
+    }
+    .input-area button:hover { background: #2563eb; transform: scale(1.05); }
+
+    /* تنسيقات نصية إضافية */
+    ul { margin-right: 20px; margin-top: 10px; margin-bottom: 10px; }
+    li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="avatar">👩‍💼</div>
+        <div class="header-info">
+            <h1>ليلى (Lyla)</h1>
+            <p><span class="status-dot"></span> متصلة الآن - مستشارة أعمال</p>
+        </div>
+    </div>
+
+    <div class="chat-container" id="chat">
+        <div class="message ai">
+            <div class="msg-avatar">👩‍💼</div>
+            <div class="msg-bubble">
+                مرحباً بك! أنا <strong>ليلى</strong>، مستشارتك الذكية لتحليل الأسواق والمنتجات.<br><br>
+                يمكنك سؤالي عن أي منتج (مثل: آيفون 15، سيارة كهربائية، قهوة مختصة) أو أي سوق (مثل: التجارة الإلكترونية، العقارات)، وسأقدم لك تحليلاً شاملاً ومقترحات استراتيجية.
+            </div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="اسأل عن منتج أو سوق..." onkeypress="handleEnter(event)">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+
+<script>
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('userInput');
+
+    // قاعدة معرفة الذكاء الاصطناعي (AI Knowledge Base)
+    const knowledgeBase = {
+        "ايفون": {
+            name: "آيفون (iPhone)",
+            analysis: `سوق الهواتف الذكية الممتازة (Premium Smartphones) يشهد منافسة شرسة. آيفون يحتفظ بولاء عملاء عالي جداً (Brand Loyalty > 85%).`,
+            points: [
+                "<strong>الجمهور:</strong> الفئة العمرية 18-35، ذوو الدخل المتوسط إلى المرتفع.",
+                "<strong>نقاط القوة:</strong> نظام بيئي مغلق (Ecosystem) يربط الأجهزة ببعضها، وقيمة إعادة بيع عالية.",
+                "<strong>التهديدات:</strong> منافسة قوية من سامسونج وهواوي في الأسواق الناشئة."
+            ],
+            strategy: "التركيز على تسويق 'الخصوصية' (Privacy) و'الاستدامة'. استخدم إعلانات توضح تكامل الأجهزة في حياة المستخدم اليومي."
+        },
+        "سيارة": {
+            name: "السيارات (Automotive)",
+            analysis: `سوق السيارات يتحول بسرعة نحو السيارات الكهربائية (EVs) والهجينة. المستهلك يبحث عن توفير الوقود والتقنية.`,
+            points: [
+                "<strong>الجمهور:</strong> الشباب المهتم بالتقنية، والعائلات الباحثة عن الأمان.",
+                "<strong>نقاط القوة:</strong> الطلب المتزايد على الاستدامة، ودعم الحكومات للسيارات الكهربائية.",
+                "<strong>التهديدات:</strong> ارتفاع أسعار البطاريات ونقص محطات الشحن."
+            ],
+            strategy: "استهدف الجمهور من خلال 'صيغة استئجار' (Leasing) أو أقساط ميسرة لجذب المترددين. عقد شراكات مع شركات الطاقة."
+        },
+        "قهوة": {
+            name: "القهوة المختصة (Specialty Coffee)",
+            analysis: `سوق القهوة المختصة ينمو بنسبة 12% سنوياً. المستهلك أصبح أكثر وعياً بجودة الحبوب وطريقة التحميص.`,
+            points: [
+                "<strong>الجمهور:</strong> جيل الألفية والجيل Z، سكان المدن، أصحاب الدخل المرتفع.",
+                "<strong>نقاط القوة:</strong> هامش ربح مرتفع، وولاء عملاء قوي إذا تم تقديم تجربة مميزة.",
+                "<strong>التهديدات:</strong> تقلبات أسعار البن العالمية وتغير المناخ."
+            ],
+            strategy: "التسويق عبر وسائل التواصل يظهر 'قصة' المزرعة التي جاءت منها القهوة (Storytelling). تصميم عبوات أنيقة (Aesthetics) تجذب الجيل الجديد."
+        },
+        "تجارة الكترونية": {
+            name: "التجارة الإلكترونية (E-Commerce)",
+            analysis: `السوق في مرحلة نضج. المنافسة على 'سرعة التوصيل' و'تجربة المستخدم' (UX) أصبحت هي الفيصل، وليس فقط السعر.`,
+            points: [
+                "<strong>الجمهور:</strong> جميع الفئات العمرية، مع هيمنة كاملة للهواتف المحمولة (Mobile Commerce).",
+                "<strong>نقاط القوة:</strong> تكلفة تشغيل منخفضة مقارنة بالمتاجر الفيزيائية، ووصول عالمي.",
+                "<strong>التهديدات:</strong> تكاليف الإعلانات المرتفعة (CAC)، ومشاكل الاسترجاع."
+            ],
+            strategy: "استخدم 'التسويق بالعمولة' (Affiliate) و 'إعلانات إعادة الاستهداف' (Retargeting). ركز على بناء مجتمع حول العلامة التجارية بدلاً من بيع المنتج فقط."
+        },
+        "عقارات": {
+            name: "قطاع العقارات (Real Estate)",
+            analysis: `سوق حساس لأسعار الفائدة والتضخم. يتحول نحو العقارات السكنية الصغيرة والمكاتب المشتركة (Co-working).`,
+            points: [
+                "<strong>الجمهور:</strong> المستثمرون الباحثون عن ملاذ آمن، والباحثون عن سكن أول.",
+                "<strong>نقاط القوة:</strong> أصل مادي ملموس يحمي من التضخم على المدى الطويل.",
+                "<strong>التهديدات:</strong> الركود الاقتصادي وارتفاع تكاليف البناء."
+            ],
+            strategy: "الاعتماد على الجولات الافتراضية (VR Tours) في التسويق. التركيز على المناطق النامية (Up-and-coming areas) ذات العائد المرتفع."
+        }
+    };
+
+    function handleEnter(e) {
+        if (e.key === 'Enter') sendMessage();
+    }
+
+    function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        // إضافة رسالة المستخدم
+        addMessage(text, 'user');
+        input.value = '';
+
+        // إظهار مؤشر الكتابة
+        showTyping();
+
+        // محاكاة وقت التفكير
+        setTimeout(() => {
+            removeTyping();
+            const response = getAIResponse(text);
+            addMessage(response, 'ai');
+        }, 1500);
+    }
+
+    function addMessage(html, sender) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${sender}`;
+        
+        const avatar = sender === 'user' ? '👤' : '👩‍💼';
+        
+        msgDiv.innerHTML = `
+            <div class="msg-avatar">${avatar}</div>
+            <div class="msg-bubble">${html}</div>
+        `;
+        
+        chat.appendChild(msgDiv);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function showTyping() {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message ai';
+        msgDiv.id = 'typingIndicator';
+        msgDiv.innerHTML = `
+            <div class="msg-avatar">👩‍💼</div>
+            <div class="msg-bubble typing">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            </div>
+        `;
+        chat.appendChild(msgDiv);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function removeTyping() {
+        const el = document.getElementById('typingIndicator');
+        if (el) el.remove();
+    }
+
+    // محرك الذكاء الاصطناعي (AI Engine)
+    function getAIResponse(userText) {
+        userText = userText.toLowerCase();
+
+        // البحث عن كلمات مفتاحية في قاعدة المعرفة
+        for (let key in knowledgeBase) {
+            if (userText.includes(key)) {
+                const data = knowledgeBase[key];
+                return `
+                    <strong>تحليل ${data.name}:</strong><br>
+                    ${data.analysis}<br><br>
+                    <strong>مؤشرات رئيسية:</strong>
+                    <ul>
+                        ${data.points.map(p => `<li>${p}</li>`).join('')}
+                    </ul>
+                    <strong>💡 التوصية الاستراتيجية:</strong><br>
+                    ${data.strategy}
+                `;
+            }
+        }
+
+        // ردود افتراضية إذا لم يجد الكلمة المفتاحية
+        if (userText.includes("مرحبا") || userText.includes("السلام")) {
+            return "أهلاً بك! كيف يمكنني مساعدتك في تحليل منتجك أو السوق الذي تستهدفه اليوم؟";
+        }
+        
+        if (userText.includes("نصيحة") || userText.includes("ماذا أفعل")) {
+            return "نصيحتي الذهبية: لا تبع المنتج، بع 'المشكلة التي يحلها'. ركز على دراسة سلوك المستهلك (Consumer Behavior) قبل إنفاق أي ميزانية على الإعلانات.";
+        }
+
+        return `لقد سمعت استفسارك حول "<strong>${userText}</strong>".<br><br>
+                بصفتي مستشارة أعمال، أحتاج إلى مزيد من التفاصيل. هل يمكنك توضيح: هل تقصد منتجاً مادياً، خدمة رقمية، أم قطاعاً استثمارياً؟<br><br>
+                (نصيحة: جرب أن تسألني عن "ايفون"، "سيارة"، "قهوة"، "تجارة الكترونية"، أو "عقارات").`;
+    }
+</script>
+</body>
+</html>
